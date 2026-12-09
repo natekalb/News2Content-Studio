@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>News2Content Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,600;6..72,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f5f7; --panel:#ffffff; --panel2:#eef1f4; --ink:#16202e; --muted:#5b6b7f; --line:#d7dee6;
+  --accent:#0f766e; --accent-ink:#ffffff; --warn:#b45309; --warn-bg:#fef3c7; --block:#b91c1c; --block-bg:#fee2e2; --pass:#15803d; --pass-bg:#dcfce7;
+  --chip:#e0e7ff; --chip-ink:#3730a3; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0e141d; --panel:#16202e; --panel2:#1c2a3d; --ink:#e8eef5; --muted:#9db0c4; --line:#2c3e55; --chip:#24365a; --chip-ink:#c7d2fe; --warn-bg:#3a2a08; --block-bg:#3a1212; --pass-bg:#12351f; }
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:"IBM Plex Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));line-height:1.5}
+.wrap{max-width:1320px;margin:0 auto;padding:20px 16px 48px}
+h1{font-family:"Newsreader",Georgia,serif;font-size:clamp(28px,4.5vw,44px);line-height:1.05;margin:6px 0 10px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 8px;letter-spacing:.01em}
+h3{font-size:14px;margin:16px 0 6px;text-transform:none}
+p{margin:0 0 10px;color:var(--ink)}
+.small{font-size:13px;color:var(--muted)}
+.lede{font-size:16px;max-width:760px;color:var(--muted)}
+.modebar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:16px 0}
+.badge{display:inline-flex;align-items:center;min-height:28px;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--chip);color:var(--chip-ink)}
+.badge.demo{background:#fef3c7;color:#92400e}
+.badge.live{background:#dcfce7;color:#166534}
+@media (prefers-color-scheme: dark){ .badge.demo{background:#3a2a08;color:#fcd34d} .badge.live{background:#12351f;color:#86efac} }
+.grid-setup{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:760px){.grid-setup{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+label{font-size:13px;font-weight:600;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;font-size:14px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+button,[role="button"]{min-height:44px}
+.btn{appearance:none;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1}
+.columns{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:14px;align-items:start}
+@media(max-width:1020px){.columns{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.columns{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.story{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;background:var(--panel);cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.story.selected{outline:2px solid var(--accent);outline-offset:1px}
+.story h3{margin:0 0 4px;font-size:15px}
+.tag{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.fact{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px;background:var(--panel2)}
+.fact p{font-size:13px;margin:0 0 4px}
+.fact .src{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace;word-break:break-word}
+.fact select{margin-top:6px;min-height:40px}
+.seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.seg button{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:10px 8px;font:inherit;font-weight:600;cursor:pointer;min-height:48px;color:var(--ink)}
+.seg button.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.check{border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px;border:1px solid var(--line)}
+.check.pass{background:var(--pass-bg)} .check.warn{background:var(--warn-bg)} .check.block{background:var(--block-bg)}
+.check b{display:block;margin-bottom:2px}
+.statusline{font-size:13px;padding:10px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);margin-top:10px;white-space:pre-wrap;word-break:break-word}
+.kbd{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+pre.md{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;word-break:break-word;font-size:12px;max-height:320px;overflow:auto}
+.audit{font-size:12px;color:var(--muted);font-family:"IBM Plex Mono",monospace;white-space:pre-wrap;word-break:break-word;max-height:180px;overflow:auto}
+.fbitem{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:8px;font-size:13px;background:var(--panel2)}
+footer{margin-top:22px}
+a{color:var(--accent)}
+.stepnum{display:inline-flex;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);align-items:center;justify-content:center;font-size:13px;font-weight:700;margin-right:8px;flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="small" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Static edition for GitHub Pages</p>
+  <h1>Turn a news story into a checked content pack.</h1>
+  <p class="lede">News2Content Studio helps an AI or finance creator move from a source story to verified facts, a chosen angle, a draft pack and a trust check, with a person approving the result before anything is exported. Everything on this page runs in your browser. There is no server, no database and no automatic posting, and the studio never produces trading signals or personalised investment advice.</p>
+
+  <div class="modebar" role="status" aria-live="polite">
+    <span id="modeBadge" class="badge demo">Demo template mode</span>
+    <span id="modeText" class="small">No API key is set, so facts and drafts are built from local templates and the wording is labelled as demo output. Add a key in the settings panel to switch to Generative AI mode for this browser session only.</span>
+  </div>
+
+  <div class="grid-setup">
+    <section class="card" aria-labelledby="profileH">
+      <h2 id="profileH">Creator profile</h2>
+      <p class="small">Your profile shapes the tone, audience and framing of every draft. It stays on this page and is included only in the Markdown file you choose to export.</p>
+      <label for="pName">Creator name or handle</label>
+      <input id="pName" type="text" placeholder="For example, Bon explains markets" autocomplete="off">
+      <div class="row">
+        <div><label for="pTrack">Main track</label>
+          <select id="pTrack"><option>AI and finance</option><option>AI</option><option>Finance</option><option>Crypto education</option></select></div>
+        <div><label for="pTone">Tone</label>
+          <select id="pTone"><option>clear and conversational</option><option>calm and analytical</option><option>energetic and plain spoken</option><option>formal and cautious</option></select></div>
+      </div>
+      <label for="pAudience">Audience</label>
+      <input id="pAudience" type="text" value="general viewers" autocomplete="off">
+      <label for="pPlatforms">Main platforms</label>
+      <input id="pPlatforms" type="text" placeholder="For example, short video, carousel and newsletter" autocomplete="off">
+    </section>
+
+    <section class="card" aria-labelledby="apiH">
+      <h2 id="apiH">Generative AI settings</h2>
+      <p class="small">The API key is optional. When you enter one, this page calls the OpenAI chat completions API directly from your browser for fact extraction and content generation. The key is held only in this page while it is open, it is never written into the page source, never saved to storage and never included in any export, so you should never commit a key to a GitHub repository.</p>
+      <label for="apiKey">OpenAI API key</label>
+      <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off">
+      <label for="apiModel">Model</label>
+      <input id="apiModel" type="text" value="gpt-4o-mini" autocomplete="off">
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" id="applyKeyBtn" type="button">Use key for this session</button>
+        <button class="btn" id="clearKeyBtn" type="button">Clear key</button>
+      </div>
+      <p class="small" id="apiStatus" style="margin-top:10px">Status: demo template mode is active.</p>
+    </section>
+  </div>
+
+  <div class="columns">
+    <!-- Column 1: Inbox -->
+    <div class="col">
+      <section class="card" aria-labelledby="inboxH">
+        <h2><span class="stepnum">1</span><span id="inboxH">News inbox</span></h2>
+        <p class="small">The three stories below are fictional sample data written for this prototype. They are clearly labelled as samples, they are not a live feed and they do not come from a commercial news service. Select a story to work on it, or paste your own article underneath.</p>
+        <div id="storyList"></div>
+        <div id="storyDetail" class="statusline" style="display:none"></div>
+      </section>
+
+      <section class="card" aria-labelledby="pasteH">
+        <h2 id="pasteH">Paste your own article</h2>
+        <p class="small">Paste a story you have the right to use, keep the original source link with it and check the facts against that source before you publish anything.</p>
+        <label for="pasteTitle">Headline</label>
+        <input id="pasteTitle" type="text" placeholder="Article headline">
+        <div class="row">
+          <div><label for="pasteSource">Source name</label><input id="pasteSource" type="text" placeholder="Publisher or author"></div>
+          <div><label for="pasteTrack">Track</label><select id="pasteTrack"><option>AI</option><option>Finance</option></select></div>
+        </div>
+        <label for="pasteUrl">Source link</label>
+        <input id="pasteUrl" type="url" placeholder="https://...">
+        <label for="pasteText">Article text</label>
+        <textarea id="pasteText" rows="7" placeholder="Paste the full article text here."></textarea>
+        <button class="btn primary" id="addPasteBtn" type="button" style="margin-top:12px;width:100%">Add pasted article to inbox</button>
+      </section>
+    </div>
+
+    <!-- Column 2: Facts, angle, pack -->
+    <div class="col">
+      <section class="card" aria-labelledby="factsH">
+        <h2><span class="stepnum">2</span><span id="factsH">Verified facts</span></h2>
+        <p class="small">Fact extraction pulls short claims out of the selected story and keeps the exact supporting wording from the source next to each claim, so a reader can trace every statement back to where it came from. A claim marked as needing confirmation should be checked against an independent source before it is published.</p>
+        <button class="btn primary" id="extractBtn" type="button" style="width:100%">Extract facts from selected story</button>
+        <div id="factsList" style="margin-top:12px"><p class="small">No facts yet. Choose a story in the inbox, then extract its facts.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="angleH">
+        <h2><span class="stepnum">3</span><span id="angleH">Choose an angle and draft the pack</span></h2>
+        <p class="small">The angle decides how the same verified facts are framed for your audience. The explainer walks through what happened in plain order. The myth and fact angle names a common misunderstanding and corrects it with the source. The audience question and answer angle opens with a question your viewers actually ask and answers it from the facts only.</p>
+        <div class="seg" role="group" aria-label="Angle picker" style="margin:10px 0">
+          <button type="button" data-angle="Explainer" class="active">Explainer</button>
+          <button type="button" data-angle="Myth vs fact">Myth vs fact</button>
+          <button type="button" data-angle="Audience Q&amp;A">Audience Q&amp;A</button>
+        </div>
+        <button class="btn primary" id="generateBtn" type="button" style="width:100%">Generate content pack</button>
+        <p class="small" id="genStatus" style="margin-top:8px"></p>
+
+        <h3>60 second script</h3>
+        <textarea id="packScript" rows="8" placeholder="Your script will appear here. You can edit every word."></textarea>
+        <h3>Carousel</h3>
+        <textarea id="packCarousel" rows="6" placeholder="One slide per line."></textarea>
+        <h3>Social post</h3>
+        <textarea id="packPost" rows="5" placeholder="Caption or post text. Nothing is posted automatically."></textarea>
+        <h3>Newsletter paragraph</h3>
+        <textarea id="packNewsletter" rows="5"></textarea>
+        <h3>Titles and thumbnail text</h3>
+        <textarea id="packTitles" rows="4" placeholder="One title idea per line."></textarea>
+      </section>
+    </div>
+
+    <!-- Column 3: Trust, approval, export, feedback -->
+    <div class="col">
+      <section class="card" aria-labelledby="trustH">
+        <h2><span class="stepnum">4</span><span id="trustH">Trust check</span></h2>
+        <p class="small">The trust check reads the whole draft pack together with the source text and the fact table. It looks for advice or guarantee language, numbers that do not appear in the source, claims that are still marked as needing confirmation, long wording copied from the source and a missing educational disclaimer. A blocking result means the pack uses language that tells a reader to buy or sell or promises a return, and that wording has to be removed before approval.</p>
+        <button class="btn primary" id="trustBtn" type="button" style="width:100%">Run trust check</button>
+        <div id="checksList" style="margin-top:12px"><p class="small">No check has run yet.</p></div>
+      </section>
+
+      <section class="card" aria-labelledby="approveH">
+        <h2><span class="stepnum">5</span><span id="approveH">Human approval and export</span></h2>
+        <p class="small">A person stays in charge of publication. The export button stays locked until you run the trust check, clear any blocking result and approve the pack yourself. Editing any part of the pack after approval removes the approval, so the final wording is always the wording that was checked. The export is a Markdown file that downloads to your device, and nothing on this page sends or posts content anywhere.</p>
+        <div class="row">
+          <button class="btn" id="approveBtn" type="button">Approve this pack</button>
+          <button class="btn" id="unapproveBtn" type="button">Withdraw approval</button>
+        </div>
+        <p class="statusline" id="approvalStatus">Not approved yet.</p>
+        <button class="btn primary" id="exportBtn" type="button" style="width:100%" disabled>Download Markdown pack</button>
+        <button class="btn" id="previewBtn" type="button" style="width:100%;margin-top:8px">Preview Markdown</button>
+        <pre class="md" id="mdPreview" style="display:none"></pre>
+        <button class="btn ghost" id="copyMdBtn" type="button" style="width:100%;margin-top:8px">Copy Markdown to clipboard</button>
+      </section>
+
+      <section class="card" aria-labelledby="feedbackH">
+        <h2 id="feedbackH">Feedback</h2>
+        <p class="small">Feedback helps you judge whether the prototype workflow is useful. Entries you save here stay in this browser tab only and disappear when the tab is closed, and you can download them as a text file if you want to keep them for your project notes.</p>
+        <label for="fbRating">Rating</label>
+        <select id="fbRating"><option>Useful</option><option>Partly useful</option><option>Not useful yet</option></select>
+        <label for="fbText">What worked, and what should change</label>
+        <textarea id="fbText" rows="3" placeholder="Write feedback in your own words."></textarea>
+        <div class="row" style="margin-top:10px">
+          <button class="btn primary" id="fbSaveBtn" type="button">Save feedback in this tab</button>
+          <button class="btn" id="fbDownloadBtn" type="button">Download feedback</button>
+        </div>
+        <div id="fbList"></div>
+      </section>
+
+      <section class="card" aria-labelledby="auditH">
+        <h2 id="auditH">Session audit log</h2>
+        <p class="small">The audit log records the main steps taken in this session, in order, so a reviewer can see how a pack was produced. It lives in this tab only and is included at the end of the Markdown export.</p>
+        <div class="audit" id="auditLog">No actions recorded yet.</div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="card">
+    <h2>Hosting this page on GitHub Pages</h2>
+    <p>This studio is a single self contained page, so hosting it takes only a few steps. First, save this page as a file named <span class="kbd">index.html</span> in a GitHub repository, or copy the <span class="kbd">index.html</span> file from this project into the repository root. Second, open the repository settings, choose Pages, and set the source to deploy from the main branch. Third, open the published address GitHub gives you and run through the workflow once with a sample story to confirm the demo mode banner, the fact table, the trust check and the Markdown download all work on the live site. Your API key is never part of the repository, because the page only reads a key that a visitor types into their own browser, and sample stories on the page are fictional data written for demonstration.</p>
+    <p class="small">Prototype limits are worth stating plainly. The demo mode uses fixed templates and simple sentence splitting, so it can miss nuance in a long article. Generative AI mode depends on the model and key you supply and its output still needs human checking against the source. The trust check catches the patterns it is programmed to look for and it is not a substitute for editorial judgement or professional compliance review.</p>
+    <button class="btn" id="readmeBtn" type="button">Download a README with the deploy steps</button>
+  </footer>
+</div>
+
+<script>
+var SAMPLE_STORIES = [
+  {id:"ai-model-sample", track:"AI", source:"Sample source", published:"Sample data", url:"https://example.com/ai-model-sample",
+   title:"Sample: New AI model claims faster reasoning",
+   summary:"A fictional AI company says its new model completed a reasoning benchmark 20 percent faster than its previous model. The company has not yet published independent test results. The model is available to developers through an API.",
+   relevance:"Affects creators, developers and AI stocks.",
+   facts:[
+     {claim:"The company says the new model completed a reasoning benchmark 20 percent faster than its previous model.", source_text:"completed a reasoning benchmark 20 percent faster than its previous model", status:"Company claim"},
+     {claim:"Independent test results have not yet been published.", source_text:"has not yet published independent test results", status:"Needs confirmation"},
+     {claim:"The model is available to developers through an API.", source_text:"available to developers through an API", status:"Source linked"}
+   ]},
+  {id:"rates-sample", track:"Finance", source:"Sample source", published:"Sample data", url:"https://example.com/rates-sample",
+   title:"Sample: Central bank holds rates steady",
+   summary:"A fictional central bank kept its policy rate unchanged at 3.50 percent. Officials said inflation had eased but services prices remained firm. The next policy review is scheduled in six weeks.",
+   relevance:"Affects mortgages, savings and REITs.",
+   facts:[
+     {claim:"The policy rate was kept unchanged at 3.50 percent.", source_text:"kept its policy rate unchanged at 3.50 percent", status:"Source linked"},
+     {claim:"Officials said inflation had eased but services prices remained firm.", source_text:"inflation had eased but services prices remained firm", status:"Source linked"},
+     {claim:"The next policy review is scheduled in six weeks.", source_text:"next policy review is scheduled in six weeks", status:"Source linked"}
+   ]},
+  {id:"bitcoin-etf-sample", track:"Finance", source:"Sample source", published:"Sample data", url:"https://example.com/bitcoin-etf-sample",
+   title:"Sample: Bitcoin ETF inflows rise for third day",
+   summary:"Fictional market data shows Bitcoin ETF products recorded net inflows for a third consecutive day. Analysts cautioned that three days of flows do not establish a long term trend.",
+   relevance:"Affects crypto sentiment and investor attention.",
+   facts:[
+     {claim:"Bitcoin ETF products recorded net inflows for a third consecutive day.", source_text:"recorded net inflows for a third consecutive day", status:"Source linked"},
+     {claim:"Analysts cautioned that three days of flows do not establish a long term trend.", source_text:"three days of flows do not establish a long term trend", status:"Source linked"}
+   ]}
+];
+
+var state = {
+  stories: SAMPLE_STORIES.slice(),
+  selectedId: null,
+  facts: [],
+  angle: "Explainer",
+  apiKey: "",
+  approved: false,
+  lastChecks: null,
+  feedback: [],
+  audit: []
+};
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s||"").replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function nowTime(){ return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit", second:"2-digit"}); }
+function logAudit(msg){ state.audit.push(nowTime() + "  " + msg); $("auditLog").textContent = state.audit.join("\n"); }
+function selectedStory(){ for (var i=0;i<state.stories.length;i++){ if(state.stories[i].id===state.selectedId) return state.stories[i]; } return null; }
+function profile(){ return { name:$("pName").value.trim(), track:$("pTrack").value, tone:$("pTone").value, audience:$("pAudience").value.trim()||"general viewers", platforms:$("pPlatforms").value.trim() }; }
+function model(){ return $("apiModel").value.trim() || "gpt-4o-mini"; }
+function setMode(){
+  var live = !!state.apiKey;
+  $("modeBadge").textContent = live ? "Generative AI mode" : "Demo template mode";
+  $("modeBadge").className = "badge " + (live ? "live" : "demo");
+  $("modeText").textContent = live ? ("Fact extraction and drafting will call the OpenAI API from your browser using model " + model() + ". The key stays in this page only and is never saved or exported.") : "No API key is set, so facts and drafts are built from local templates and the wording is labelled as demo output. Add a key in the settings panel to switch to Generative AI mode for this browser session only.";
+  $("apiStatus").textContent = live ? ("Status: Generative AI mode is active with model " + model() + ".") : "Status: demo template mode is active.";
+}
+
+function renderStories(){
+  var html = "";
+  state.stories.forEach(function(s){
+    html += '<button type="button" class="story' + (s.id===state.selectedId ? " selected" : "") + '" data-story="' + esc(s.id) + '">'
+      + '<span class="tag">' + esc(s.track) + (s.id.indexOf("paste-")===0 ? " · Your article" : " · Sample data") + '</span>'
+      + "<h3>" + esc(s.title) + "</h3>"
+      + '<p class="small" style="margin:0">' + esc(s.summary) + "</p></button>";
+  });
+  $("storyList").innerHTML = html;
+  var btns = document.querySelectorAll("[data-story]");
+  for (var i=0;i<btns.length;i++){ btns[i].addEventListener("click", function(){ selectStory(this.getAttribute("data-story")); }); }
+}
+function selectStory(id){
+  state.selectedId = id; state.facts = []; state.approved = false; state.lastChecks = null;
+  renderStories(); renderFacts(); renderChecks(); updateApproval();
+  var s = selectedStory();
+  if (s){
+    $("storyDetail").style.display = "block";
+    $("storyDetail").innerHTML = "<b>" + esc(s.title) + "</b><br>Source: " + esc(s.source) + " · " + esc(s.published) + "<br>Why it matters: " + esc(s.relevance || "To be assessed by the creator.") + '<br>Link: <a href="' + esc(s.url) + '" target="_blank" rel="noopener">' + esc(s.url) + "</a>";
+    logAudit("Selected story: " + s.title);
+  }
+}
+
+function demoExtractFacts(story){
+  if (story.facts && story.facts.length) return story.facts.map(function(f){ return {claim:f.claim, source_text:f.source_text, status:f.status}; });
+  var sentences = story.summary.split(/(?<=[.!?])\s+/).filter(function(x){ return x.trim(); });
+  return sentences.slice(0,5).map(function(s){ return {claim:s.trim(), source_text:s.trim(), status:"Source linked"}; });
+}
+function renderFacts(){
+  if (!state.facts.length){ $("factsList").innerHTML = '<p class="small">No facts yet. Choose a story in the inbox, then extract its facts.</p>'; return; }
+  var html = "";
+  state.facts.forEach(function(f, i){
+    html += '<div class="fact"><p><b>Fact ' + (i+1) + ".</b> " + esc(f.claim) + '</p><p class="src">Source wording: "' + esc(f.source_text) + '"</p>'
+      + '<select data-fact-status="' + i + '" aria-label="Fact status">'
+      + ["Source linked","Company claim","Needs confirmation","Confirmed"].map(function(opt){ return '<option' + (opt===f.status ? " selected" : "") + ">" + opt + "</option>"; }).join("")
+      + "</select></div>";
+  });
+  $("factsList").innerHTML = html;
+  var sels = document.querySelectorAll("[data-fact-status]");
+  for (var i=0;i<sels.length;i++){ sels[i].addEventListener("change", function(){ state.facts[Number(this.getAttribute("data-fact-status"))].status = this.value; revokeApproval("A fact status changed."); }); }
+}
+
+function callLLM(systemPrompt, userPrompt){
+  return fetch("https://api.openai.com/v1/chat/completions", {
+    method:"POST",
+    headers:{"Authorization":"Bearer " + state.apiKey, "Content-Type":"application/json"},
+    body: JSON.stringify({ model:model(), response_format:{type:"json_object"}, temperature:0.3,
+      messages:[{role:"system", content:systemPrompt},{role:"user", content:userPrompt}] })
+  }).then(function(r){ if(!r.ok) return r.text().then(function(t){ throw new Error("OpenAI request failed with status " + r.status + ". " + t.slice(0,300)); }); return r.json(); })
+    .then(function(j){ return JSON.parse(j.choices[0].message.content); });
+}
+
+$("extractBtn").addEventListener("click", function(){
+  var s = selectedStory();
+  if (!s){ $("genStatus").textContent = "Choose a story first."; return; }
+  if (!state.apiKey){
+    state.facts = demoExtractFacts(s);
+    renderFacts(); logAudit("Extracted " + state.facts.length + " facts in demo mode from: " + s.title);
+    $("genStatus").textContent = "Demo mode extracted " + state.facts.length + " facts from the source wording.";
+    return;
+  }
+  $("genStatus").textContent = "Calling the OpenAI API for fact extraction...";
+  callLLM("You extract verifiable facts from news text. Use only the supplied source. Return JSON only.",
+    'Extract up to five facts from this story. Return {"facts": [{"claim": string, "source_text": exact supporting phrase, "status": "Source linked" or "Needs confirmation"}]}. Title: ' + s.title + "\nSource: " + s.source + "\nText: " + s.summary)
+  .then(function(res){ state.facts = res.facts || []; renderFacts(); logAudit("Extracted " + state.facts.length + " facts with Generative AI from: " + s.title); $("genStatus").textContent = "Generative AI extracted " + state.facts.length + " facts. Check each one against the source wording."; })
+  .catch(function(e){ $("genStatus").textContent = "Fact extraction failed. " + e.message; });
+});
+
+var angleBtns = document.querySelectorAll("[data-angle]");
+for (var ai=0; ai<angleBtns.length; ai++){ angleBtns[ai].addEventListener("click", function(){
+  state.angle = this.getAttribute("data-angle");
+  for (var j=0;j<angleBtns.length;j++) angleBtns[j].classList.toggle("active", angleBtns[j]===this);
+  logAudit("Angle chosen: " + state.angle);
+});}
+
+function demoGeneratePack(story, facts, angle, prof){
+  var factLines = facts.map(function(f){ return f.claim; });
+  if (!factLines.length) factLines = [story.summary];
+  var firstFact = factLines[0];
+  var cleanTitle = story.title.replace("Sample: ", "");
+  var hook;
+  if (angle === "Myth vs fact") hook = "Myth: the headline tells the whole story. Fact: the details matter.";
+  else if (angle === "Audience Q&A") hook = "You asked what this " + story.track + " story means for " + prof.audience + ". Here is the short answer.";
+  else hook = cleanTitle + ". Here is what actually happened.";
+  var script = "Hook: " + hook + "\n\nMain point: " + firstFact + "\n\n"
+    + factLines.slice(1,4).map(function(f,i){ return "Point " + (i+1) + ": " + f; }).join("\n")
+    + "\n\nClosing: Check the original source before drawing conclusions. This content is educational and is not financial advice.";
+  var carousel = ["Slide 1: " + hook].concat(factLines.slice(0,4).map(function(f,i){ return "Slide " + (i+2) + ": " + f; }))
+    .concat(["Final slide: Source linked in the caption. Educational content, not financial advice."]).join("\n");
+  var post = hook + "\n\n" + firstFact + "\n\nThe key is to separate verified facts from claims that still need confirmation. Source: " + (story.url || "source link to be added") + "\n\nEducational content, not financial advice.";
+  var newsletter = "This week in " + story.track + ": " + cleanTitle + ". " + factLines.slice(0,3).join(" ") + " Read the original source before acting on any headline. Educational content, not financial advice.";
+  var titles = [cleanTitle, "What the headline does not tell you", "Verified facts, claims and open questions", "Thumbnail text: " + story.track + " update"].join("\n");
+  return {script:script, carousel:carousel, post:post, newsletter:newsletter, titles:titles,
+    mode:"Demo mode (" + prof.tone + " tone). Add an API key to use Generative AI."};
+}
+function fillPack(pack){
+  $("packScript").value = pack.script || ""; $("packCarousel").value = pack.carousel || "";
+  $("packPost").value = pack.post || ""; $("packNewsletter").value = pack.newsletter || ""; $("packTitles").value = pack.titles || "";
+}
+function packFromFields(){
+  return { script:$("packScript").value, carousel:$("packCarousel").value, post:$("packPost").value, newsletter:$("packNewsletter").value, titles:$("packTitles").value };
+}
+function fullDraftText(){ var p = packFromFields(); return [p.script,p.carousel,p.post,p.newsletter,p.titles].join("\n\n"); }
+
+$("generateBtn").addEventListener("click", function(){
+  var s = selectedStory();
+  if (!s){ $("genStatus").textContent = "Choose a story first."; return; }
+  if (!state.facts.length){ state.facts = demoExtractFacts(s); renderFacts(); }
+  var prof = profile();
+  if (!state.apiKey){
+    var pack = demoGeneratePack(s, state.facts, state.angle, prof);
+    fillPack(pack); revokeApproval("A new draft was generated.");
+    $("genStatus").textContent = pack.mode + " Angle: " + state.angle + ". Review and edit the pack, then run the trust check.";
+    logAudit("Generated content pack in demo mode with angle: " + state.angle);
+    return;
+  }
+  $("genStatus").textContent = "Calling the OpenAI API to draft the pack...";
+  callLLM("You draft educational AI and finance creator content from verified facts only. Do not invent figures. Do not give personalised investment advice or trading signals. Return JSON only.",
+    'Create a content pack with keys script, carousel, post, newsletter and titles. Angle: ' + state.angle + ". Creator profile: " + JSON.stringify(prof) + ". Story title: " + s.title + ". Source URL: " + (s.url||"") + ". Verified facts: " + JSON.stringify(state.facts) + ". Include an educational disclaimer in finance content. Attribute claims that are not independently confirmed.")
+  .then(function(res){ fillPack(res); revokeApproval("A new draft was generated."); $("genStatus").textContent = "Generative AI mode using model " + model() + ". Angle: " + state.angle + ". Review and edit the pack, then run the trust check."; logAudit("Generated content pack with Generative AI, angle: " + state.angle); })
+  .catch(function(e){ $("genStatus").textContent = "Generation failed. " + e.message; });
+});
+
+/* Trust check, ported from the prototype rules */
+var BANNED = ["guaranteed return","guaranteed profit","you should buy","you should sell","buy now","sell now","will definitely rise","will definitely fall","risk free","risk-free"];
+function normalise(t){ return String(t||"").toLowerCase().replace(/\s+/g," ").trim(); }
+function extractNumbers(text){
+  var found = {}, re = /\b\d+(?:\.\d+)?\s*(?:%|percent|billion|million|trillion)?\b/gi, m;
+  var src = String(text||"");
+  while ((m = re.exec(src)) !== null){ found[m[0].toLowerCase().replace(/\s+/g,"")] = true; }
+  return found;
+}
+function copiedPhrases(source, draft){
+  var sw = normalise(source).match(/[a-z0-9']+/g) || [], dw = normalise(draft).match(/[a-z0-9']+/g) || [], W = 12, found = [];
+  if (sw.length < W || dw.length < W) return found;
+  var set = {};
+  for (var i=0;i<=sw.length-W;i++) set[sw.slice(i,i+W).join(" ")] = true;
+  for (var j=0;j<=dw.length-W;j++){ var p = dw.slice(j,j+W).join(" "); if (set[p] && found.indexOf(p)===-1) found.push(p); }
+  return found;
+}
+function runTrustCheck(){
+  var s = selectedStory(); var draft = fullDraftText(); var lower = normalise(draft); var checks = [];
+  var banned = BANNED.filter(function(p){ return lower.indexOf(p) !== -1; });
+  checks.push({level: banned.length ? "block" : "pass", label:"Advice and guarantee language", detail: banned.length ? ("Found: " + banned.join(", ") + ". Remove this wording before approval.") : "No banned advice or guarantee phrases found."});
+  var hasDisclaimer = ["not financial advice","educational","education only"].some(function(t){ return lower.indexOf(t) !== -1; });
+  checks.push({level: hasDisclaimer ? "pass" : "warn", label:"Disclaimer", detail: hasDisclaimer ? "Educational disclaimer found." : "Add an educational disclaimer before publishing finance content."});
+  var sourceNums = extractNumbers((s ? s.summary : "") + " " + state.facts.map(function(f){ return f.claim; }).join(" "));
+  var draftNums = extractNumbers(draft);
+  var unsupported = Object.keys(draftNums).filter(function(n){ return !sourceNums[n]; }).sort();
+  checks.push({level: unsupported.length ? "warn" : "pass", label:"Numbers linked to source", detail: unsupported.length ? ("Check these numbers against the source: " + unsupported.join(", ")) : "Numbers in the draft appear in the source or fact table."});
+  var unconfirmed = state.facts.filter(function(f){ return f.status.toLowerCase().indexOf("confirm") !== -1 && f.status !== "Confirmed"; }).map(function(f){ return f.claim; });
+  checks.push({level: unconfirmed.length ? "warn" : "pass", label:"Unconfirmed claims", detail: unconfirmed.length ? ("Confirm before publishing: " + unconfirmed.join(" ")) : "No fact is marked as needing confirmation."});
+  var copied = copiedPhrases(s ? s.summary : "", draft);
+  checks.push({level: copied.length ? "warn" : "pass", label:"Original wording", detail: copied.length ? "A long phrase appears copied from the source. Paraphrase and attribute." : "No long copied phrase detected."});
+  checks.push({level:"pass", label:"Human approval", detail:"The creator or editor must approve the final pack. This page does not auto-post."});
+  return checks;
+}
+function renderChecks(){
+  if (!state.lastChecks){ $("checksList").innerHTML = '<p class="small">No check has run yet.</p>'; return; }
+  $("checksList").innerHTML = state.lastChecks.map(function(c){
+    var icon = c.level==="pass" ? "Pass" : (c.level==="warn" ? "Warning" : "Blocking");
+    return '<div class="check ' + c.level + '"><b>' + icon + ": " + esc(c.label) + "</b>" + esc(c.detail) + "</div>";
+  }).join("");
+}
+$("trustBtn").addEventListener("click", function(){
+  if (!fullDraftText().trim()){ $("checksList").innerHTML = '<p class="small">Generate or write a draft pack first, then run the trust check.</p>'; return; }
+  state.lastChecks = runTrustCheck(); renderChecks();
+  var blocked = state.lastChecks.some(function(c){ return c.level==="block"; });
+  logAudit("Trust check run. Result: " + (blocked ? "blocking issue found" : "no blocking issue"));
+  updateApproval();
+});
+
+function revokeApproval(reason){ if (state.approved){ state.approved = false; } updateApproval(reason); }
+function updateApproval(note){
+  var blocked = state.lastChecks && state.lastChecks.some(function(c){ return c.level==="block"; });
+  $("exportBtn").disabled = !state.approved;
+  $("approvalStatus").textContent = state.approved ? "Approved in this session. You can now download the Markdown pack." :
+    (blocked ? "Not approved. A blocking trust result must be fixed, then the check run again." :
+    (state.lastChecks ? "Not approved yet. Review the trust results, then approve the pack." : "Not approved yet. Run the trust check first."));
+  if (note) $("approvalStatus").textContent += " " + note;
+}
+$("approveBtn").addEventListener("click", function(){
+  if (!state.lastChecks){ $("approvalStatus").textContent = "Run the trust check before approving."; return; }
+  if (state.lastChecks.some(function(c){ return c.level==="block"; })){ $("approvalStatus").textContent = "Approval is blocked. Remove the advice or guarantee wording and run the trust check again."; return; }
+  state.approved = true; logAudit("Pack approved by the creator."); updateApproval();
+});
+$("unapproveBtn").addEventListener("click", function(){ state.approved = false; logAudit("Approval withdrawn."); updateApproval(); });
+["packScript","packCarousel","packPost","packNewsletter","packTitles"].forEach(function(id){
+  $(id).addEventListener("input", function(){ if (state.approved){ state.approved = false; updateApproval("The pack was edited after approval, so approval was removed."); } });
+});
+
+function buildMarkdown(){
+  var s = selectedStory(); var prof = profile(); var p = packFromFields();
+  var lines = [];
+  lines.push("# " + (s ? s.title.replace("Sample: ","") : "Content pack"));
+  lines.push("");
+  lines.push("Creator: " + (prof.name || "Not provided") + " · Track: " + prof.track + " · Tone: " + prof.tone + " · Audience: " + prof.audience);
+  lines.push("");
+  lines.push("Angle: " + state.angle);
+  lines.push("Mode: " + (state.apiKey ? ("Generative AI mode using model " + model()) : "Demo template mode"));
+  lines.push("");
+  if (s){ lines.push("## Source story"); lines.push(""); lines.push(s.summary); lines.push(""); lines.push("Source: " + s.source + " · " + s.url); lines.push(""); }
+  lines.push("## Verified facts"); lines.push("");
+  state.facts.forEach(function(f,i){ lines.push((i+1) + ". " + f.claim + " [" + f.status + "]"); lines.push("   Source wording: \"" + f.source_text + "\""); });
+  lines.push("");
+  lines.push("## 60 second script"); lines.push(""); lines.push(p.script);
+  lines.push(""); lines.push("## Carousel"); lines.push(""); lines.push(p.carousel);
+  lines.push(""); lines.push("## Social post"); lines.push(""); lines.push(p.post);
+  lines.push(""); lines.push("## Newsletter"); lines.push(""); lines.push(p.newsletter);
+  lines.push(""); lines.push("## Titles and thumbnail text"); lines.push(""); lines.push(p.titles);
+  lines.push(""); lines.push("## Trust check"); lines.push("");
+  if (state.lastChecks) state.lastChecks.forEach(function(c){ lines.push("- " + c.level.toUpperCase() + " · " + c.label + ": " + c.detail); });
+  lines.push(""); lines.push("Approved by the creator in this session: " + (state.approved ? "Yes" : "No"));
+  lines.push(""); lines.push("## Session audit log"); lines.push(""); lines.push(state.audit.join("\n"));
+  lines.push(""); lines.push("Educational content, not financial advice. Check the original source before publishing.");
+  return lines.join("\n");
+}
+function downloadFile(name, text, type){
+  var blob = new Blob([text], {type: type || "text/markdown;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+$("exportBtn").addEventListener("click", function(){ if (!state.approved) return; downloadFile("news2content-pack.md", buildMarkdown()); logAudit("Markdown pack downloaded after approval."); });
+$("previewBtn").addEventListener("click", function(){ var el = $("mdPreview"); el.style.display = el.style.display==="none" ? "block" : "none"; el.textContent = buildMarkdown(); });
+$("copyMdBtn").addEventListener("click", function(){
+  var text = buildMarkdown();
+  if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){ $("approvalStatus").textContent = "Markdown copied to the clipboard."; }); }
+  else { var el = $("mdPreview"); el.style.display="block"; el.textContent=text; }
+});
+
+$("addPasteBtn").addEventListener("click", function(){
+  var title = $("pasteTitle").value.trim(), text = $("pasteText").value.trim();
+  if (!title || !text){ $("genStatus").textContent = "Add a headline and the article text first."; return; }
+  var story = { id:"paste-" + Date.now(), title:title, summary:text, source:$("pasteSource").value.trim() || "Pasted source", url:$("pasteUrl").value.trim() || "No link supplied", published:"Pasted in this session", track:$("pasteTrack").value, relevance:"To be assessed by the creator.", facts:null };
+  state.stories.unshift(story); renderStories(); selectStory(story.id);
+  logAudit("Pasted article added: " + title);
+});
+
+$("applyKeyBtn").addEventListener("click", function(){
+  state.apiKey = $("apiKey").value.trim(); setMode();
+  logAudit(state.apiKey ? "Generative AI mode enabled for this session." : "No key entered, demo mode kept.");
+});
+$("clearKeyBtn").addEventListener("click", function(){ state.apiKey = ""; $("apiKey").value = ""; setMode(); logAudit("API key cleared from this page."); });
+$("apiModel").addEventListener("change", setMode);
+
+$("fbSaveBtn").addEventListener("click", function(){
+  var text = $("fbText").value.trim(); if (!text){ return; }
+  state.feedback.push({rating:$("fbRating").value, text:text, at:new Date().toLocaleString()});
+  $("fbText").value = "";
+  $("fbList").innerHTML = state.feedback.map(function(f){ return '<div class="fbitem"><b>' + esc(f.rating) + "</b> · " + esc(f.at) + "<br>" + esc(f.text) + "</div>"; }).join("");
+  logAudit("Feedback saved in this tab.");
+});
+$("fbDownloadBtn").addEventListener("click", function(){
+  var text = state.feedback.map(function(f){ return f.at + " · " + f.rating + "\n" + f.text; }).join("\n\n") || "No feedback saved yet.";
+  downloadFile("news2content-feedback.txt", text, "text/plain;charset=utf-8");
+});
+$("readmeBtn").addEventListener("click", function(){
+  var readme = "# News2Content Studio, static edition\n\nA single page studio that turns a news story into a checked content pack in the browser.\n\n## Deploy on GitHub Pages\n\nPlace index.html in the root of a GitHub repository. Open the repository settings, choose Pages, and deploy from the main branch. Open the published address and test the full workflow with a sample story.\n\n## Notes\n\nSample stories are fictional data. An OpenAI API key is optional, is entered by each visitor in their own browser, and must never be committed to the repository. Nothing is posted automatically and no trading signals are produced.\n";
+  downloadFile("README.md", readme);
+});
+
+renderStories(); setMode(); updateApproval();
+logAudit("Studio opened in demo template mode.");
+</script>
+</body>
+</html>
