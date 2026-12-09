@@ -123,7 +123,23 @@ a{color:var(--accent)}
       <section class="card" aria-labelledby="inboxH">
         <h2><span class="stepnum">1</span><span id="inboxH">News inbox</span></h2>
         <p class="small">The three stories below are fictional sample data written for this prototype. They are clearly labelled as samples, they are not a live feed and they do not come from a commercial news service. Select a story to work on it, or paste your own article underneath.</p>
-        <div id="storyList"></div>
+        <div id="storyList">
+          <button type="button" class="story" data-story="ai-model-sample">
+            <span class="tag">AI · Sample data</span>
+            <h3>Sample: New AI model claims faster reasoning</h3>
+            <p class="small" style="margin:0">A fictional AI company says its new model completed a reasoning benchmark 20 percent faster than its previous model. The company has not yet published independent test results. The model is available to developers through an API.</p>
+          </button>
+          <button type="button" class="story" data-story="rates-sample">
+            <span class="tag">Finance · Sample data</span>
+            <h3>Sample: Central bank holds rates steady</h3>
+            <p class="small" style="margin:0">A fictional central bank kept its policy rate unchanged at 3.50 percent. Officials said inflation had eased but services prices remained firm. The next policy review is scheduled in six weeks.</p>
+          </button>
+          <button type="button" class="story" data-story="bitcoin-etf-sample">
+            <span class="tag">Finance · Sample data</span>
+            <h3>Sample: Bitcoin ETF inflows rise for third day</h3>
+            <p class="small" style="margin:0">Fictional market data shows Bitcoin ETF products recorded net inflows for a third consecutive day. Analysts cautioned that three days of flows do not establish a long term trend.</p>
+          </button>
+        </div>
         <div id="storyDetail" class="statusline" style="display:none"></div>
       </section>
 
@@ -221,6 +237,7 @@ a{color:var(--accent)}
       </section>
     </div>
   </div>
+
 </div>
 
 <script>
@@ -305,7 +322,7 @@ function selectStory(id){
 
 function demoExtractFacts(story){
   if (story.facts && story.facts.length) return story.facts.map(function(f){ return {claim:f.claim, source_text:f.source_text, status:f.status}; });
-  var sentences = story.summary.split(/(?<=[.!?])\s+/).filter(function(x){ return x.trim(); });
+  var sentences = (story.summary.match(/[^.!?]+[.!?]+/g) || [story.summary]).filter(function(x){ return x.trim(); });
   return sentences.slice(0,5).map(function(s){ return {claim:s.trim(), source_text:s.trim(), status:"Source linked"}; });
 }
 function renderFacts(){
@@ -536,11 +553,6 @@ $("fbDownloadBtn").addEventListener("click", function(){
   var text = state.feedback.map(function(f){ return f.at + " · " + f.rating + "\n" + f.text; }).join("\n\n") || "No feedback saved yet.";
   downloadFile("news2content-feedback.txt", text, "text/plain;charset=utf-8");
 });
-$("readmeBtn").addEventListener("click", function(){
-  var readme = "# News2Content Studio, static edition\n\nA single page studio that turns a news story into a checked content pack in the browser.\n\n## Deploy on GitHub Pages\n\nPlace index.html in the root of a GitHub repository. Open the repository settings, choose Pages, and deploy from the main branch. Open the published address and test the full workflow with a sample story.\n\n## Notes\n\nSample stories are fictional data. An OpenAI API key is optional, is entered by each visitor in their own browser, and must never be committed to the repository. Nothing is posted automatically and no trading signals are produced.\n";
-  downloadFile("README.md", readme);
-});
-
 renderStories(); setMode(); updateApproval();
 logAudit("Studio opened in demo template mode.");
 </script>
